@@ -59,8 +59,8 @@ server exits 4 and names the holder. Use `--server` to go through the server. Se
 
 ## Is there a Hyperfide adapter?
 
-Not yet. [The provider mapping](hyperfide-provider.md) shows which Workbox endpoint an adapter
-would call for each provider operation, and which operations are not covered.
+Workbox ships without a Hyperfide adapter. [The provider mapping](hyperfide-provider.md)
+lists the endpoints for each operation and the limits of their coverage.
 
 ## Where are the numbers for create time and memory?
 

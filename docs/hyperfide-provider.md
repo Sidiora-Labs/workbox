@@ -6,11 +6,10 @@ Hyperfide drives sandbox providers through one adapter contract, defined in
 `PROVIDER_METHODS` are twelve operations: `capabilities`, `prepare`, `create`, `list`, `observe`,
 `attach`, `execute`, `inspect`, `stop`, `transfer`, `lifetime` and `destroy`.
 
-Workbox does not include a Hyperfide adapter yet. This page maps each operation to the Workbox
-endpoint or command an adapter would call, and notes what is missing. "Gap" means Workbox has no
-endpoint for the operation; "partial" means an endpoint exists but does not carry everything the
-contract's parameters or result require. Paths are relative to `workbox serve`; scopes are from
-`SCOPE_MATRIX` in `packages/server/src/auth.js`.
+Workbox ships without a Hyperfide adapter. This page maps each provider operation to a
+Workbox endpoint or command. “Gap” means there is no endpoint. “Partial” means an endpoint
+supports only part of the required input or result. Paths are relative to `workbox serve`.
+Scopes come from `SCOPE_MATRIX` in `packages/server/src/auth.js`.
 
 ## Operations
 
@@ -155,6 +154,9 @@ REST errors are `{error: {code, message, details?, requestId}}` with the HTTP st
 `ErrorCode`: 401 → `AUTHENTICATION`; 403 `E_DENIED` → `AUTHORIZATION`; 404 `E_NOT_FOUND` →
 `NOT_FOUND`; 409 `E_CONFLICT`, `E_STATE`, `E_BUSY` → `CONFLICT`; 400 `E_INVALID_PARAMS` and 413 →
 `INVALID_REQUEST`; 503 `E_UNAVAILABLE` → `UNAVAILABLE`; 504 `E_TIMEOUT` → `TIMEOUT`; 501
-`E_UNSUPPORTED` → `UNSUPPORTED`; anything else → `INTERNAL`. 429 `E_LIMIT` means a capacity or
-size limit, not a request rate: Workbox does no rate limiting, so it is `UNAVAILABLE` for
-capacity, never `RATE_LIMIT`.
+`E_UNSUPPORTED` → `UNSUPPORTED`.
+
+For 429 `E_LIMIT`, map failed-authentication throttling to `RATE_LIMIT` and respect the
+`Retry-After` header. The server checks the client address before authentication.
+Map capacity or size limits reported as 429 to `UNAVAILABLE`. An oversized request
+reported as 413 maps to `INVALID_REQUEST`. Map other errors to `INTERNAL`.
